@@ -1,0 +1,5 @@
+.~lock.*
+*.tmp
+.DS_Store
+Thumbs.db
+netbox/env/

@@ -1,0 +1,30 @@
+Laboratório EXECUTADO (emulação com containers Docker) — evidências reais
+=====================================================================
+Este diretório contém a reprodução completa e os resultados observados.
+
+Arquivos:
+- Dockerfile.fw / Dockerfile.host : imagens dos nós (firewall com nftables; hosts)
+- run.sh  : cria redes (1 por VLAN), sobe o firewall + nós e configura
+- fw.conf.sh : roteamento + nftables (deny-by-default inter-VLAN + NAT)
+- srv.conf.sh : dnsmasq (DHCP + DNS) + servidor web (Moodle simulado)
+- isp.conf.sh : servidor web (Internet simulada)
+- testes.sh : executa os testes T-01..T-12 e grava em resultados.txt
+- resultados.txt : SAÍDAS REAIS dos testes (aprovado/reprovado)
+
+Como reproduzir:
+1. docker build -t fw-img -f Dockerfile.fw .
+2. docker build -t host-img -f Dockerfile.host .
+3. bash run.sh
+4. bash testes.sh
+
+Resumo dos resultados observados (ver resultados.txt):
+- T-01 ALUNO->ADMIN        : BLOQUEADO (100% loss)   [APROVADO]
+- T-02 CONVIDADO->SERVIDOR : BLOQUEADO (100% loss)   [APROVADO]
+- T-10 ALUNO->DOCENTE      : BLOQUEADO (100% loss)   [APROVADO]
+- T-03 ALUNO->INTERNET     : OK (HTTP via NAT)       [APROVADO]
+- T-04 CONVIDADO->INTERNET : OK (HTTP)               [APROVADO]
+- T-07 ALUNO->MOODLE       : OK (HTTP)               [APROVADO]
+- T-12 ADMIN->SERVIDOR     : OK (ping 0% loss)       [APROVADO]
+- T-09 VOZ->INTERNET       : OK (HTTP)               [APROVADO]
+- T-05 DHCP (VLAN 40)      : lease 10.10.40.148       [APROVADO]
+- T-06 DNS moodle->10.10.40.10 : OK                  [APROVADO]

@@ -1,0 +1,140 @@
+[
+  {
+    "label": "FW-A <-> Core-01",
+    "tipo": "mmf-om4",
+    "A": "port4",
+    "B": "uplink1"
+  },
+  {
+    "label": "FW-B <-> Core-02",
+    "tipo": "mmf-om4",
+    "A": "port4",
+    "B": "uplink1"
+  },
+  {
+    "label": "Core-01 <-> Core-02",
+    "tipo": "mmf-om4",
+    "A": "uplink2",
+    "B": "uplink2"
+  },
+  {
+    "label": "Core-01 <-> FAF-QXD-SW-T-01",
+    "tipo": "mmf-om4",
+    "A": "eth2",
+    "B": "uplink1"
+  },
+  {
+    "label": "Core-02 <-> FAF-QXD-SW-T-01",
+    "tipo": "mmf-om4",
+    "A": "eth2",
+    "B": "uplink2"
+  },
+  {
+    "label": "Core-01 <-> FAF-QXD-SW-P1-01",
+    "tipo": "mmf-om4",
+    "A": "eth3",
+    "B": "uplink1"
+  },
+  {
+    "label": "Core-02 <-> FAF-QXD-SW-P1-01",
+    "tipo": "mmf-om4",
+    "A": "eth3",
+    "B": "uplink2"
+  },
+  {
+    "label": "Core-01 <-> FAF-QXD-SW-P1-02",
+    "tipo": "mmf-om4",
+    "A": "eth4",
+    "B": "uplink1"
+  },
+  {
+    "label": "Core-02 <-> FAF-QXD-SW-P1-02",
+    "tipo": "mmf-om4",
+    "A": "eth4",
+    "B": "uplink2"
+  },
+  {
+    "label": "Core-01 <-> FAF-QXD-SW-P2-01",
+    "tipo": "mmf-om4",
+    "A": "eth5",
+    "B": "uplink1"
+  },
+  {
+    "label": "Core-02 <-> FAF-QXD-SW-P2-01",
+    "tipo": "mmf-om4",
+    "A": "eth5",
+    "B": "uplink2"
+  },
+  {
+    "label": "Core-01 <-> SRV-01",
+    "tipo": "cat6",
+    "A": "eth6",
+    "B": "eth1"
+  },
+  {
+    "label": "Core-02 <-> SRV-02",
+    "tipo": "cat6",
+    "A": "eth6",
+    "B": "eth1"
+  },
+  {
+    "label": "Core-01 <-> NAS",
+    "tipo": "cat6",
+    "A": "eth7",
+    "B": "eth1"
+  },
+  {
+    "label": "FAF-QXD-SW-T-01 <-> FAF-QXD-AP-T-01",
+    "tipo": "cat6",
+    "A": "eth10",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-T-01 <-> FAF-QXD-AP-T-02",
+    "tipo": "cat6",
+    "A": "eth11",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-T-01 <-> FAF-QXD-AP-T-03",
+    "tipo": "cat6",
+    "A": "eth12",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-P1-01 <-> FAF-QXD-AP-P1-01",
+    "tipo": "cat6",
+    "A": "eth13",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-P1-01 <-> FAF-QXD-AP-P1-02",
+    "tipo": "cat6",
+    "A": "eth14",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-P1-02 <-> FAF-QXD-AP-P1-03",
+    "tipo": "cat6",
+    "A": "eth15",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-P2-01 <-> FAF-QXD-AP-P2-01",
+    "tipo": "cat6",
+    "A": "eth16",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-P2-01 <-> FAF-QXD-AP-P2-02",
+    "tipo": "cat6",
+    "A": "eth17",
+    "B": "eth0"
+  },
+  {
+    "label": "FAF-QXD-SW-P2-01 <-> FAF-QXD-AP-P2-03",
+    "tipo": "cat6",
+    "A": "eth18",
+    "B": "eth0"
+  }
+]

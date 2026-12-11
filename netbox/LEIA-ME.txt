@@ -1,0 +1,11 @@
+Como reproduzir o cadastro no NetBox:
+1. docker compose up -d        (sobe postgres + redis + netbox)
+2. aguarde o NetBox inicializar (curl http://localhost:8000/login/ ate HTTP 200)
+3. python3 populate.py         (sites, locations, rack, fabricantes, tipos, roles)
+4. python3 populate2.py        (VLANs e prefixos)
+5. python3 populate3.py        (devices)
+6. python3 populate4.py        (interfaces)
+7. python3 populate5.py        (IPs)
+8. python3 populate6.py        (cabos)
+Acesso web: http://localhost:8000  (admin / admin123)
+API token: 0123456789abcdef0123456789abcdef01234567

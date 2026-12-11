@@ -1,0 +1,49 @@
+services:
+  netbox:
+    image: netboxcommunity/netbox:v4.1.6
+    depends_on:
+      - postgres
+      - redis
+      - redis-cache
+    env_file: env/netbox.env
+    ports:
+      - "8000:8080"
+    restart: unless-stopped
+
+  netbox-worker:
+    image: netboxcommunity/netbox:v4.1.6
+    depends_on:
+      - netbox
+    env_file: env/netbox.env
+    command:
+      - /opt/netbox/venv/bin/python
+      - /opt/netbox/netbox/manage.py
+      - rqworker
+    restart: unless-stopped
+
+  netbox-housekeeping:
+    image: netboxcommunity/netbox:v4.1.6
+    depends_on:
+      - netbox
+    env_file: env/netbox.env
+    command:
+      - /opt/netbox/housekeeping.sh
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    env_file: env/postgres.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  redis-cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+volumes:
+  pgdata:

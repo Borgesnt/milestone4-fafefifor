@@ -1,0 +1,156 @@
+[
+  {
+    "nome": "FAF-FIL-FW-01",
+    "tipo": "FortiGate 70G",
+    "papel": "Firewall",
+    "site": "FAF-FIL",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-FIL-SW-01",
+    "tipo": "USW-Pro-Max-48-PoE",
+    "papel": "Access Switch",
+    "site": "FAF-FIL",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-P1-01",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-P1-02",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-P1-03",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-P2-01",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-P2-02",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-P2-03",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-T-01",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-T-02",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-AP-T-03",
+    "tipo": "U6+",
+    "papel": "Access Point",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-FW-NAUS-01",
+    "tipo": "FortiGate 70G",
+    "papel": "Firewall",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-FW-NAUS-02",
+    "tipo": "FortiGate 70G",
+    "papel": "Firewall",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-NAS-01",
+    "tipo": "DS923+",
+    "papel": "NAS",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SRV-01",
+    "tipo": "PowerEdge T360",
+    "papel": "Server",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SRV-02",
+    "tipo": "PowerEdge T360",
+    "papel": "Server",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SW-CORE-01",
+    "tipo": "USW-Pro-Max-48",
+    "papel": "Distribution Switch",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SW-CORE-02",
+    "tipo": "USW-Pro-Max-48",
+    "papel": "Distribution Switch",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SW-P1-01",
+    "tipo": "USW-Pro-Max-48-PoE",
+    "papel": "Access Switch",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SW-P1-02",
+    "tipo": "USW-Pro-Max-48-PoE",
+    "papel": "Access Switch",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SW-P2-01",
+    "tipo": "USW-Pro-Max-48-PoE",
+    "papel": "Access Switch",
+    "site": "FAF-QXD",
+    "status": "active"
+  },
+  {
+    "nome": "FAF-QXD-SW-T-01",
+    "tipo": "USW-Pro-Max-48-PoE",
+    "papel": "Access Switch",
+    "site": "FAF-QXD",
+    "status": "active"
+  }
+]

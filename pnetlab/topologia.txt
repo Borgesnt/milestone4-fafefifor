@@ -1,0 +1,25 @@
+LABORATÓRIO PNETLAB — CENÁRIO FAFEFIFOR (Milestone 4)
+Equivalência: o FortiGate 70G é representado por um roteador Linux (nftables),
+os switches UniFi por Open vSwitch (L2) e os servidores por hosts Linux.
+
+                     ISP1 (10.0.0.1/24)       ISP2 (10.0.1.1/24)
+                            |                        |
+                    FW-A (Linux, nftables)  FW-B (Linux, HA/standby)
+                     eth0 = WAN1 (.2)         eth0 = WAN2 (.2)
+                     eth1.10/20/.../90 = gateways .1 (trunk 802.1Q)
+                            |
+                     ┌──────┴──────┐
+                 core-1 (OVS)   core-2 (OVS)        [trunk 10/20/30/40/50/60/70/80/90]
+                    /    |    \      /  |   \
+             acc-T    acc-P1   acc-P2  (OVS access switches)
+               |        |        |
+            hosts:  ADMIN(10)  ALUNO(30)  CONVIDADO(70)
+                    DOCENTE(20) VOZ(50)
+            servidores: SRV-DHCP-DNS (40), SRV-MOODLE (40), SRV-FREEPBX (50)
+
+NÓS E IMAGENS (ver appliances.md):
+  - ISP1/ISP2 : Linux (Ubuntu/Debian) ou VPC — roteia a "Internet" simulada
+  - FW-A/FW-B : Linux (Ubuntu/Debian) + nftables — firewall de borda (equiv. FortiGate)
+  - core-1/core-2, acc-* : Open vSwitch (Switch) — comutação L2 (equiv. UniFi)
+  - SRV-* : Linux (Ubuntu/Debian) — servidores (DHCP/DNS, Moodle, FreePBX)
+  - clientes : VPC ou Linux — hosts de teste

@@ -1,0 +1,184 @@
+
+ Acesso: http://192.168.80.129/  -> login admin / pnet
+
+
+
+ BLOCO A - ISOLAMENTO (deve FALHAR de proposito)
+ ----------------------------------------------------------------------
+ [LAB-01]   ping -c3 10.10.10.50
+            esperado: 100% packet loss
+            Aluno nao alcanca a administracao
+
+ [LAB-01]   ping -c3 10.10.20.50
+            esperado: 100% packet loss
+            Laboratorio nao alcanca docentes
+
+ [GUEST]    ping -c3 10.10.40.41
+            esperado: 100% packet loss
+            Visitante e isolado do servidor interno.
+
+
+ BLOCO B - ACESSOS PERMITIDOS
+ ----------------------------------------------------------------------
+ [LAB-01]   curl http://10.10.40.41/
+            esperado: "Moodle FAFEFIFOR... (SRV-01)"
+            Aluno acessa somente o Moodle.
+
+ [LAB-01]   curl http://10.0.0.1/
+            esperado: "Internet (ISP simulado) - 10.0.0.1"
+            Internet saindo via NAT.
+
+ [GUEST]    curl http://10.0.0.1/
+            esperado: "Internet (ISP simulado) - 10.0.0.1"
+            Visitante tem somente Internet.
+
+ [ADMIN]    ping -c3 10.10.40.41
+            esperado: 0% packet loss
+            Administracao administra os servidores.
+
+ [VOZ]      curl http://10.0.0.1/
+            esperado: "Internet (ISP simulado) - 10.0.0.1"
+            VoIP tem saida para Internet.
+
+
+ BLOCO C - FILIAL -> MATRIZ
+ ----------------------------------------------------------------------
+ [FIL-PC]   ping -c3 10.10.40.41
+            esperado: 0% packet loss
+            Filial chega ao servidor da matriz.
+
+ [FIL-PC]   curl http://10.10.40.41/
+            esperado: "Moodle FAFEFIFOR... (SRV-01)"
+            E usa o servico
+
+
+ BLOCO D - IPv6 (DUAL-STACK)
+ ----------------------------------------------------------------------
+ [LAB-01]   ping -6 -c3 2001:db8:10:28::41
+            esperado: 0% packet loss
+            Com IPv6, aluno acessa o servidor.
+
+ [GUEST]    ping -6 -c3 2001:db8:10:28::41
+            esperado: 100% packet loss
+            Visitante continua bloqueado em IPv6.
+
+
+ BLOCO E - INFRA: TRUNK / VLAN / FIREWALL (console web)
+ ----------------------------------------------------------------------
+ Acesso web: http://192.168.80.129/  -> admin / pnet
+ Clique no dispositivo -> Console (HTML5).
+ Alternativa: telnet 192.168.80.129 PORTA
+
+ Portas dos equipamentos:
+   FW-01 30002 | FW-02 30003 | FW-FIL 30026
+   SW-CORE-01 30004 | SW-CORE-02 30005 | SW-T-01 30006
+   SW-P1-01 30007 | SW-P1-02 30008 | SW-P2-01 30009 | SW-FIL 30027
+   SRV-01 30010 | SRV-02 30011 | NAS 30012
+
+
+ E.1 SWITCHES - provar trunk e VLAN
+ ----------------------------------------------------------------------
+ Em cada switch (ex.: SW-CORE-01, SW-T-01, SW-FIL):
+   bridge vlan show
+   bridge link
+   ip -br a
+   ip -d link show br0
+
+ Leitura:
+   "PVID Egress Untagged" = access (sai sem tag)
+   VLAN sem PVID          = trunk (sai com tag)
+   br0 80 / br0 10        = VLAN de gerencia no bridge
+
+ Mapa real das VLANs:
+   10 ADMIN        10.10.10.0/24   SW-T-01 eth2 access
+   20 DOCENTES     10.10.20.0/24   SW-T-01 eth3 access
+   30 LAB-ALUNOS   10.10.30.0/24   SW-P1-01/P1-02 eth2 access
+   40 SERVIDORES   10.10.40.0/24   SW-CORE-01 eth5 access
+   50 VOIP         10.10.50.0/24   SW-P2-01 eth2 access
+   60 WIFI-INST    10.10.60.0/24   SW-CORE-01 eth6 access (AP-01)
+   70 WIFI-GUEST   10.10.70.0/24   SW-P2-01 eth3 access
+   80 MGMT         10.10.80.0/24   br0.80 nos switches
+   VLAN 10 local da filial: 10.20.10.0/24 no SW-FIL
+
+ Trunks/access esperados:
+   SW-CORE-01: eth1 80 PVID; eth2 trunk 10,20,30,40,50,60,70,80;
+               eth3/eth4 trunk 30,80; eth5 access 40; eth6 access 60;
+               br0.80 = 10.10.80.11/24
+   SW-CORE-02: eth1 80 PVID; eth2 trunk 50,70,80; br0.80 = 10.10.80.12/24
+   SW-T-01:    eth1 trunk 10,20,80; eth2 access 10; eth3 access 20;
+               br0.80 = 10.10.80.21/24
+   SW-P1-01:   eth1 trunk 30,80; eth2 access 30; br0.80 = 10.10.80.22/24
+   SW-P1-02:   eth1 trunk 30,80; eth2 access 30; br0.80 = 10.10.80.23/24
+   SW-P2-01:   eth1 trunk 50,70,80; eth2 access 50; eth3 access 70;
+               br0.80 = 10.10.80.24/24
+   SW-FIL:     eth1/eth2 access 10 (PVID untagged);
+               br0.10 = 10.20.10.2/24
+
+
+ E.2 FIREWALLS - provar regras
+ ----------------------------------------------------------------------
+ Em FW-01 (30002), FW-FIL (30026) e FW-02 (30003):
+   iptables -S              <- resumo (melhor para a demo)
+   iptables -L -n -v        <- contadores
+   iptables -t nat -S       <- NAT
+   iptables-save            <- regra completa
+   ip -br a                 <- subredes
+   ip route                 <- rotas
+
+ FW-01 (trecho real):
+   -P FORWARD DROP
+   -A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+   -A FORWARD -s 10.10.30.0/24 -d 10.10.10.0/24 -j DROP
+   -A FORWARD -s 10.10.30.0/24 -d 10.10.20.0/24 -j DROP
+   -A FORWARD -s 10.10.70.0/24 -d 10.10.0.0/16 -j DROP
+   -A FORWARD -s 10.10.10.0/24 -d 10.10.40.0/24 -j ACCEPT
+   -A FORWARD -s 10.10.20.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+   -A FORWARD -s 10.10.30.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+   -A FORWARD -s 10.10.60.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+   -A FORWARD -s 10.10.70.0/24 -d 10.0.0.0/24 -j ACCEPT
+   -A FORWARD -s 10.20.10.0/24 -d 10.10.40.0/24 -j ACCEPT
+   NAT: -A POSTROUTING -s 10.10.0.0/16 -o eth1 -j MASQUERADE
+        -A POSTROUTING -s 10.20.10.0/24 -o eth1 -j MASQUERADE
+
+ FW-FIL (trecho real):
+   -P FORWARD DROP
+   -A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+   -A FORWARD -s 10.20.10.0/24 -d 10.10.40.0/24 -j ACCEPT
+   -A FORWARD -s 10.20.10.0/24 -d 10.10.80.0/24 -j ACCEPT
+   -A FORWARD -s 10.20.10.0/24 -d 10.0.0.0/24 -j ACCEPT
+   NAT: -A POSTROUTING -s 10.20.10.0/24 -d 10.10.0.0/16 -o eth1 -j ACCEPT
+
+ FW-02 (standby):
+   -P FORWARD ACCEPT (sem filtro; assume se FW-01 falhar)
+
+ Importante: o runtime usa iptables legacy dentro do container.
+ O comando iptables funciona no console; nft nao esta instalado.
+ No FW, o VLAN ID aparece no switch (bridge vlan show); o FW mostra
+ as subredes e as regras.
+
+
+ E.3 PROVAS RAPIDAS
+ ----------------------------------------------------------------------
+ [LAB-01]  ping -c2 10.10.10.50     -> BLOQUEADO (LAB -> ADMIN)
+           ping -c2 10.10.20.50     -> BLOQUEADO (LAB -> DOCENTE)
+           curl http://10.10.40.41/ -> 200 (Moodle)
+           curl http://10.0.0.1/    -> 200 (Internet)
+ [ADMIN]   ping -c2 10.10.40.41     -> OK
+           curl http://10.10.40.41/ -> 200
+ [DOCENTE] curl http://10.10.40.41/ -> 200
+           ping -c1 10.10.40.41     -> BLOQUEADO (so 80/443)
+ [VOZ]     curl http://10.0.0.1/    -> 200
+           ping -c1 10.10.40.41     -> BLOQUEADO
+ [GUEST]   ping -c1 10.10.40.41     -> BLOQUEADO
+           curl http://10.0.0.1/    -> 200 (so Internet)
+ [FIL-PC]  ping -c2 10.10.40.41     -> OK
+           curl http://10.10.40.41/ -> 200
+
+ Observacoes:
+   - Runtime atual: Linux bridge VLAN-aware (nao OVS).
+   - SW-FIL: VLAN 10 nativa; patch vfil15/16 removido.
+   - NAO reiniciar/Stop o lab: bridges e IPs de gerencia sao runtime.
+   - Consoles testados: FW-01, SW-T-01, SW-P1-01, SRV-01, FW-FIL, SW-FIL.
+
+
+

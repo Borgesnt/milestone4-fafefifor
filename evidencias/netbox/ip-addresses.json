@@ -1,0 +1,190 @@
+[
+  {
+    "address": "10.0.0.3/24",
+    "desc": "FW-FIL WAN"
+  },
+  {
+    "address": "10.10.10.1/24",
+    "desc": "Gateway VLAN 10 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.20.1/24",
+    "desc": "Gateway VLAN 20 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.30.1/23",
+    "desc": "Gateway VLAN 30 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.40.1/24",
+    "desc": "Gateway VLAN 40 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.40.10/24",
+    "desc": "DC1 - Samba AD"
+  },
+  {
+    "address": "10.10.40.11/24",
+    "desc": "SRV-01 dados (Proxmox)"
+  },
+  {
+    "address": "10.10.40.12/24",
+    "desc": "SRV-02 dados (Proxmox)"
+  },
+  {
+    "address": "10.10.40.20/24",
+    "desc": "Moodle"
+  },
+  {
+    "address": "10.10.40.30/24",
+    "desc": "Zabbix/Grafana"
+  },
+  {
+    "address": "10.10.40.40/24",
+    "desc": "NetBox"
+  },
+  {
+    "address": "10.10.40.50/24",
+    "desc": "Proxmox Backup Server"
+  },
+  {
+    "address": "10.10.40.51/24",
+    "desc": "NAS dados"
+  },
+  {
+    "address": "10.10.50.1/24",
+    "desc": "Gateway VLAN 50 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.50.10/24",
+    "desc": "FreePBX (PABX)"
+  },
+  {
+    "address": "10.10.60.1/23",
+    "desc": "Gateway VLAN 60 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.70.1/23",
+    "desc": "Gateway VLAN 70 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.80.1/24",
+    "desc": "Gateway VLAN 80 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.80.2/24",
+    "desc": "FW-01 mgmt"
+  },
+  {
+    "address": "10.10.80.3/24",
+    "desc": "FW-02 mgmt"
+  },
+  {
+    "address": "10.10.80.11/24",
+    "desc": "Core-01 mgmt"
+  },
+  {
+    "address": "10.10.80.12/24",
+    "desc": "Core-02 mgmt"
+  },
+  {
+    "address": "10.10.80.21/24",
+    "desc": "SW-T-01 mgmt"
+  },
+  {
+    "address": "10.10.80.22/24",
+    "desc": "SW-P1-01 mgmt"
+  },
+  {
+    "address": "10.10.80.23/24",
+    "desc": "SW-P1-02 mgmt"
+  },
+  {
+    "address": "10.10.80.24/24",
+    "desc": "SW-P2-01 mgmt"
+  },
+  {
+    "address": "10.10.80.31/24",
+    "desc": "FAF-QXD-AP-T-01 mgmt"
+  },
+  {
+    "address": "10.10.80.32/24",
+    "desc": "FAF-QXD-AP-T-02 mgmt"
+  },
+  {
+    "address": "10.10.80.33/24",
+    "desc": "FAF-QXD-AP-T-03 mgmt"
+  },
+  {
+    "address": "10.10.80.34/24",
+    "desc": "FAF-QXD-AP-P1-01 mgmt"
+  },
+  {
+    "address": "10.10.80.35/24",
+    "desc": "FAF-QXD-AP-P1-02 mgmt"
+  },
+  {
+    "address": "10.10.80.36/24",
+    "desc": "FAF-QXD-AP-P1-03 mgmt"
+  },
+  {
+    "address": "10.10.80.37/24",
+    "desc": "FAF-QXD-AP-P2-01 mgmt"
+  },
+  {
+    "address": "10.10.80.38/24",
+    "desc": "FAF-QXD-AP-P2-02 mgmt"
+  },
+  {
+    "address": "10.10.80.39/24",
+    "desc": "FAF-QXD-AP-P2-03 mgmt"
+  },
+  {
+    "address": "10.10.80.41/24",
+    "desc": "SRV-01 mgmt"
+  },
+  {
+    "address": "10.10.80.42/24",
+    "desc": "SRV-02 mgmt"
+  },
+  {
+    "address": "10.10.80.51/24",
+    "desc": "NAS mgmt"
+  },
+  {
+    "address": "10.10.90.1/24",
+    "desc": "Gateway VLAN 90 (FortiGate HA VIP)"
+  },
+  {
+    "address": "10.10.90.10/24",
+    "desc": "Reverse proxy (DMZ)"
+  },
+  {
+    "address": "10.20.10.1/24",
+    "desc": "FW-FIL gateway filial"
+  },
+  {
+    "address": "192.0.2.2/30",
+    "desc": "WAN1 - ISP 1 (FortiGate HA VIP)"
+  },
+  {
+    "address": "198.51.100.2/30",
+    "desc": "WAN2 - ISP 2 (FortiGate HA VIP)"
+  },
+  {
+    "address": "203.0.113.1/29",
+    "desc": "NAT/PAT de saída"
+  },
+  {
+    "address": "203.0.113.2/29",
+    "desc": "Reverse proxy HTTPS (Moodle+site)"
+  },
+  {
+    "address": "203.0.113.3/29",
+    "desc": "VPN remota"
+  },
+  {
+    "address": "203.0.113.4/29",
+    "desc": "Tronco SIP"
+  }
+]

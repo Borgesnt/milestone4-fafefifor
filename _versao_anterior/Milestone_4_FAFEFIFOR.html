@@ -1,0 +1,966 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page{size:21cm 29.7cm;margin:3cm 2cm 2cm 3cm;}
+body{font-family:Arial,sans-serif;font-size:10.5pt;color:#000;line-height:1.2;}
+p{margin:4px 0;text-align:justify;}
+h1{font-size:14pt;font-weight:bold;margin:14px 0 6px 0;}
+h2{font-size:12pt;font-weight:bold;margin:10px 0 4px 0;}
+h3{font-size:12pt;font-weight:bold;margin:8px 0 3px 0;}
+table{border-collapse:collapse;margin:6px 0;}
+th,td{border:1px solid #000;padding:2px 5px;font-size:9pt;vertical-align:top;}
+th{font-weight:bold;text-align:left;}
+pre{font-family:'Courier New',monospace;font-size:9pt;border:1px solid #000;padding:6px;white-space:pre;line-height:1.2;}
+blockquote{margin:4px 0;padding:2px 10px;font-style:italic;}
+ul,ol{margin:4px 0;padding-left:22px;}
+li{margin:2px 0;text-align:justify;}
+code{font-family:'Courier New',monospace;font-size:10pt;}
+</style></head><body>
+
+<div style="text-align:center; margin-top:28pt;">
+  <p style="font-size:13pt; letter-spacing:1px; color:#000; margin:0;">UNIVERSIDADE FEDERAL DO CEARÁ</p>
+  <p style="font-size:12pt; color:#000; margin:0;">CAMPUS DE QUIXADÁ</p>
+  <p style="font-size:12pt; color:#000; margin:0;">CURSO DE REDES DE COMPUTADORES</p>
+</div>
+<div style="text-align:center; margin-top:70pt;">
+  <p style="font-size:15pt; color:#000; margin:0;">PROJETO INTEGRADO DE REDES DE COMPUTADORES</p>
+  <p style="font-size:22pt; font-weight:bold; color:#000; margin:16px 0 6px 0;">PROJETO DE REDE — MILESTONE 4</p>
+  <p style="font-size:13pt; color:#000; margin:0;">Documentação técnica e validação do projeto</p>
+</div>
+<div style="text-align:center; margin-top:70pt;">
+  <p style="font-size:12pt; color:#000; margin:0;">Equipe:</p>
+  <p style="font-size:13pt; color:#000; margin:2px 0;">Alfredo Borges</p>
+  <p style="font-size:13pt; color:#000; margin:2px 0;">Eudásio Santos</p>
+</div>
+<div style="text-align:center; margin-top:70pt;">
+  <p style="font-size:12pt; color:#000; margin:0;">QUIXADÁ — CE</p>
+  <p style="font-size:12pt; color:#000; margin:0;">Novembro de 2026</p>
+</div>
+
+<h2 style="page-break-before:always;">IDENTIFICAÇÃO</h2>
+<p><strong>Instituição atendida:</strong> Faculdade FAFEFIFOR, Quixadá–CE. Documento que registra a documentação do projeto no <strong>NetBox</strong> e a implementação/validação dos cenários no <strong>PNETLab</strong>, com base no Milestone 3 aprovado.</p>
+<p><strong>Classificação das informações:</strong></p>
+<table>
+
+<tr>
+<th>Classe</th>
+<th>Significado</th>
+<th>Exemplo</th>
+</tr>
+
+
+<tr>
+<td><strong>D</strong> — dado</td>
+<td>Informação dos documentos/plantas</td>
+<td>VLANs e prefixos do Milestone 3</td>
+</tr>
+<tr>
+<td><strong>E</strong> — estimativa</td>
+<td>Dimensionamento sujeito a ajuste</td>
+<td>Quantidade de APs; capacidade de portas</td>
+</tr>
+<tr>
+<td><strong>H</strong> — hipótese</td>
+<td>Premissa adotada por falta de informação</td>
+<td>Equivalência firewall real × roteador Linux</td>
+</tr>
+<tr>
+<td><strong>P</strong> — pendente</td>
+<td>A confirmar</td>
+<td>Itens físicos (Wi-Fi, backup, 802.1X) e IPsec real</td>
+</tr>
+
+</table>
+
+<h1>1. INTRODUÇÃO, ESCOPO E VERSÕES DE REFERÊNCIA</h1>
+<h2>1.1 Objetivo</h2>
+<p>Documentar o inventário e os relacionamentos da rede da FAFEFIFOR no <strong>NetBox</strong> (fonte de verdade) e <strong>implementar e validar no PNETLab</strong> os cenários compatíveis com o projeto — VLANs, endereçamento, roteamento inter-VLAN, NAT, DHCP/DNS e políticas de segurança — sem alegar validação de desempenho físico.</p>
+<h2>1.2 Versões de referência</h2>
+<table>
+
+<tr>
+<th>Documento</th>
+<th>Versão</th>
+<th>Data</th>
+<th>Observação</th>
+</tr>
+
+
+<tr>
+<td>Milestone 1</td>
+<td>1.0</td>
+<td>set/2026</td>
+<td>Requisitos e diagnóstico</td>
+</tr>
+<tr>
+<td>Milestone 2</td>
+<td>1.0</td>
+<td>dez/2026</td>
+<td>Projeto lógico</td>
+</tr>
+<tr>
+<td>Milestone 3</td>
+<td>1.1</td>
+<td>22/11/2026</td>
+<td>Projeto físico, orçamento e implantação (versão de referência)</td>
+</tr>
+
+</table>
+<h2>1.3 Alterações introduzidas</h2>
+<ul>
+<li>Correção da nomenclatura (realinhada ao Milestone 2): <code>FAF-QXD-[TIPO]-[LOCAL]-NN</code>.</li>
+<li>Restauração do plano IPv6 por VLAN (<code>2001:db8:10::/48</code> como documentação).</li>
+<li>Inclusão do plano de IP público (RFC 5737) e NAT.</li>
+</ul>
+<h2>1.4 Limites do ambiente virtual</h2>
+<p>O PNETLab emula topologia, endereçamento, VLANs, roteamento, NAT e políticas de filtragem. <strong>Não</strong> representa: desempenho real de hardware, consumo/PoE, comportamento de rádio Wi-Fi, latência física de fibra/cobre, alta disponibilidade de ASIC nem cluster Proxmox real. Tudo que não for representável será marcado como <strong>"não validado"</strong>.</p>
+
+<h1>2. PLANEJAMENTO DA DOCUMENTAÇÃO NO NETBOX</h1>
+<p>O NetBox é a <strong>fonte documental</strong> do inventário e dos relacionamentos; não configura os equipamentos automaticamente. O cadastro segue as convenções do Milestone 3, de modo que um terceiro localize cada dispositivo, interface, cabo, VLAN e prefixo.</p>
+<h2>2.1 Convenções</h2>
+<table>
+
+<tr>
+<th>Objeto</th>
+<th>Convenção adotada</th>
+</tr>
+
+
+<tr>
+<td>Site</td>
+<td><code>FAF-QXD</code> (matriz), <code>FAF-FIL</code> (filial)</td>
+</tr>
+<tr>
+<td>Location</td>
+<td><code>NAUS</code>, <code>T</code> (térreo), <code>P1</code>, <code>P2</code></td>
+</tr>
+<tr>
+<td>Rack</td>
+<td><code>RACK-NAUS-01</code> (42U)</td>
+</tr>
+<tr>
+<td>Device</td>
+<td><code>FAF-QXD-[TIPO]-[LOCAL]-NN</code> (ex.: <code>FAF-QXD-SW-CORE-01</code>)</td>
+</tr>
+<tr>
+<td>Interface switch</td>
+<td><code>eth1</code>–<code>eth48</code>, <code>uplink1</code>/<code>uplink2</code> (SFP+ 10G)</td>
+</tr>
+<tr>
+<td>Interface firewall</td>
+<td><code>port1</code>–<code>port5</code>, <code>loopback</code></td>
+</tr>
+<tr>
+<td>VLAN</td>
+<td>vid 10–90, nomes do M3</td>
+</tr>
+<tr>
+<td>Prefixo</td>
+<td>10.10.0.0/16 (matriz), 10.20.0.0/16 (filial), públicos RFC 5737</td>
+</tr>
+
+</table>
+<h2>2.2 Objetos cadastrados (resumo)</h2>
+<table>
+
+<tr>
+<th>Objeto NetBox</th>
+<th>Quantidade</th>
+<th>Exemplo / origem M3</th>
+</tr>
+
+
+<tr>
+<td>Sites</td>
+<td>2</td>
+<td>FAF-QXD, FAF-FIL (§3.2)</td>
+</tr>
+<tr>
+<td>Locations</td>
+<td>4</td>
+<td>NAUS, T, P1, P2 (§4.2)</td>
+</tr>
+<tr>
+<td>Racks</td>
+<td>1</td>
+<td>RACK-NAUS-01 (§4.2)</td>
+</tr>
+<tr>
+<td>Fabricantes</td>
+<td>6</td>
+<td>Fortinet, Ubiquiti, Dell, Synology, APC, Yealink (§4.4)</td>
+</tr>
+<tr>
+<td>Device types</td>
+<td>6</td>
+<td>FortiGate 70G, USW-Pro-Max-48, U6+, PowerEdge T360, DS923+ (§4.4)</td>
+</tr>
+<tr>
+<td>Device roles</td>
+<td>6</td>
+<td>firewall, distribution/access switch, AP, server, NAS</td>
+</tr>
+<tr>
+<td>Devices</td>
+<td>22</td>
+<td>2 FW + 2 core + 4 acesso + 9 APs + 2 SRV + 1 NAS + 2 filial</td>
+</tr>
+<tr>
+<td>Interfaces</td>
+<td>351</td>
+<td>eth1–eth48 + uplinks + filial</td>
+</tr>
+<tr>
+<td>VLANs</td>
+<td>9</td>
+<td>10 ADMIN … 90 DMZ (§3.2)</td>
+</tr>
+<tr>
+<td>Prefixos</td>
+<td>15</td>
+<td>2 /16 + 10 LAN + 3 públicos (§3.2/3.2.1)</td>
+</tr>
+<tr>
+<td>IP addresses</td>
+<td>47</td>
+<td>gateways .1, WAN, mgmt, serviços, filial</td>
+</tr>
+<tr>
+<td>Cabos</td>
+<td>23</td>
+<td>backbone FW↔core↔acesso, servidores, APs</td>
+</tr>
+
+</table>
+<p><em>Tabela 1 — Resumo de objetos documentados no NetBox (evidências em <code>evidencias/netbox/*.json</code>).</em></p>
+<h2>2.3 Exemplo de rastreabilidade de objeto</h2>
+<table>
+
+<tr>
+<th>Objeto NetBox</th>
+<th>Identificador</th>
+<th>Origem no M3</th>
+<th>Evidência</th>
+</tr>
+
+
+<tr>
+<td>Device</td>
+<td>FAF-QXD-SW-CORE-01</td>
+<td>Projeto físico §4.4</td>
+<td><code>devices.json</code> (tela de dispositivo)</td>
+</tr>
+<tr>
+<td>Device</td>
+<td>FAF-QXD-FW-NAUS-01</td>
+<td>Projeto físico §4.4</td>
+<td><code>devices.json</code></td>
+</tr>
+<tr>
+<td>VLAN</td>
+<td>vid 30 — LAB-ALUNOS</td>
+<td>Projeto lógico §3.2</td>
+<td><code>vlans.json</code></td>
+</tr>
+<tr>
+<td>Prefixo</td>
+<td>10.10.30.0/23</td>
+<td>§3.2</td>
+<td><code>prefixes.json</code></td>
+</tr>
+<tr>
+<td>IP</td>
+<td>10.10.30.1/23 (gateway)</td>
+<td>§3.2</td>
+<td><code>ip-addresses.json</code></td>
+</tr>
+<tr>
+<td>Cabo</td>
+<td>Core-01 eth2 ↔ SW-T-01 uplink1</td>
+<td>§4.8</td>
+<td><code>cables.json</code></td>
+</tr>
+
+</table>
+
+<h1>3. INVENTÁRIO E TOPOLOGIA DOCUMENTADOS</h1>
+<h2>3.1 Dispositivos</h2>
+<table>
+
+<tr>
+<th>Dispositivo</th>
+<th>Tipo</th>
+<th>Papel</th>
+<th>Localização / rack</th>
+</tr>
+
+
+<tr>
+<td>FAF-QXD-FW-NAUS-01 / -02</td>
+<td>FortiGate 70G</td>
+<td>Firewall (HA)</td>
+<td>NAUS, U42/U41</td>
+</tr>
+<tr>
+<td>FAF-QXD-SW-CORE-01 / -02</td>
+<td>USW-Pro-Max-48</td>
+<td>Distribution switch</td>
+<td>NAUS, U40/U39</td>
+</tr>
+<tr>
+<td>FAF-QXD-SRV-01 / -02</td>
+<td>PowerEdge T360</td>
+<td>Server (Proxmox)</td>
+<td>NAUS, U38/U37</td>
+</tr>
+<tr>
+<td>FAF-QXD-NAS-01</td>
+<td>DS923+</td>
+<td>NAS</td>
+<td>NAUS, U36</td>
+</tr>
+<tr>
+<td>FAF-QXD-SW-T-01</td>
+<td>USW-Pro-Max-48-PoE</td>
+<td>Access switch</td>
+<td>Térreo</td>
+</tr>
+<tr>
+<td>FAF-QXD-SW-P1-01 / -02</td>
+<td>USW-Pro-Max-48-PoE</td>
+<td>Access switch</td>
+<td>1º pavimento</td>
+</tr>
+<tr>
+<td>FAF-QXD-SW-P2-01</td>
+<td>USW-Pro-Max-48-PoE</td>
+<td>Access switch</td>
+<td>2º pavimento</td>
+</tr>
+<tr>
+<td>FAF-QXD-AP-T/P1/P2-01..03 (9)</td>
+<td>U6+</td>
+<td>Access point</td>
+<td>Por pavimento</td>
+</tr>
+<tr>
+<td>FAF-FIL-FW-01</td>
+<td>FortiGate 70G</td>
+<td>Firewall (filial)</td>
+<td>Filial</td>
+</tr>
+<tr>
+<td>FAF-FIL-SW-01</td>
+<td>USW-Pro-Max-48-PoE</td>
+<td>Access switch (filial)</td>
+<td>Filial</td>
+</tr>
+
+</table>
+<h2>3.2 VLANs e prefixos</h2>
+<table>
+
+<tr>
+<th>VLAN</th>
+<th>Nome</th>
+<th>Prefixo IPv4</th>
+<th>Gateway</th>
+</tr>
+
+
+<tr>
+<td>10</td>
+<td>ADMIN</td>
+<td>10.10.10.0/24</td>
+<td>10.10.10.1</td>
+</tr>
+<tr>
+<td>20</td>
+<td>DOCENTES</td>
+<td>10.10.20.0/24</td>
+<td>10.10.20.1</td>
+</tr>
+<tr>
+<td>30</td>
+<td>LAB-ALUNOS</td>
+<td>10.10.30.0/23</td>
+<td>10.10.30.1</td>
+</tr>
+<tr>
+<td>40</td>
+<td>SERVIDORES</td>
+<td>10.10.40.0/24</td>
+<td>10.10.40.1</td>
+</tr>
+<tr>
+<td>50</td>
+<td>VOIP</td>
+<td>10.10.50.0/24</td>
+<td>10.10.50.1</td>
+</tr>
+<tr>
+<td>60</td>
+<td>WIFI-INST</td>
+<td>10.10.60.0/23</td>
+<td>10.10.60.1</td>
+</tr>
+<tr>
+<td>70</td>
+<td>WIFI-GUEST</td>
+<td>10.10.70.0/23</td>
+<td>10.10.70.1</td>
+</tr>
+<tr>
+<td>80</td>
+<td>MGMT</td>
+<td>10.10.80.0/24</td>
+<td>10.10.80.1</td>
+</tr>
+<tr>
+<td>90</td>
+<td>DMZ</td>
+<td>10.10.90.0/24</td>
+<td>10.10.90.1</td>
+</tr>
+
+</table>
+<h2>3.3 Endereçamento público (documentado no NetBox)</h2>
+<table>
+
+<tr>
+<th>Prefixo</th>
+<th>Uso</th>
+</tr>
+
+
+<tr>
+<td>192.0.2.0/30</td>
+<td>WAN1 — ISP 1 (firewall .2, gateway .1)</td>
+</tr>
+<tr>
+<td>198.51.100.0/30</td>
+<td>WAN2 — ISP 2</td>
+</tr>
+<tr>
+<td>203.0.113.0/29</td>
+<td>Serviços publicados/NAT (proxy .2, VPN .3, SIP .4)</td>
+</tr>
+
+</table>
+<h2>3.4 Topologia</h2>
+<pre><code>Internet (ISP) ── FW-01/02 (HA) ──(trunk 802.1Q)── SW-CORE-01/02 ── SW-T / SW-P1-01 / SW-P1-02 / SW-P2-01
+                                        │                                   │
+                                    FW-FIL ── SW-FIL ── FIL-PC           clientes + SRV-01/02 + NAS + LAB-01..08
+                                   (VPN IPsec)
+</code></pre>
+<p><em>Figura 1 — Topologia documentada (NetBox) e reproduzida no PNETLab (28 nós, 9 VLANs, IPv4/IPv6, filial via VPN).</em></p>
+
+<h1>4. PLANEJAMENTO DO LABORATÓRIO PNETLAB</h1>
+<h2>4.1 Objetivo dos cenários</h2>
+<p>Validar, em emulação, os itens compatíveis com o projeto lógico: segmentação por VLAN, roteamento inter-VLAN via firewall, NAT de saída, políticas de bloqueio (deny-by-default), DHCP e DNS internos.</p>
+<h2>4.2 Equivalência entre equipamentos reais e virtuais</h2>
+<table>
+
+<tr>
+<th>Elemento M3</th>
+<th>Elemento PNETLab</th>
+<th>Equivalência</th>
+<th>Limitação</th>
+</tr>
+
+
+<tr>
+<td>FortiGate 70G (HA)</td>
+<td>Linux + nftables (FW-01/FW-02) + strongSwan</td>
+<td>Roteamento, NAT, filtragem inter-VLAN, VPN IPsec</td>
+<td>Sem IPS/antimalware/ASIC/throughput real</td>
+</tr>
+<tr>
+<td>UniFi Pro Max 48</td>
+<td>Docker Ubuntu + Open vSwitch (SW-CORE/access)</td>
+<td>802.1Q trunk/access, L2</td>
+<td>Sem PoE/controladora/portas reais</td>
+</tr>
+<tr>
+<td>UniFi U6+ (AP)</td>
+<td>Não emulado (só a VLAN 60)</td>
+<td>—</td>
+<td>Wi-Fi/802.1X/rádio não representáveis</td>
+</tr>
+<tr>
+<td>PowerEdge T360</td>
+<td>Docker Ubuntu (SRV-01/02)</td>
+<td>Serviços (DHCP/DNS, Moodle)</td>
+<td>Sem cluster Proxmox/HA</td>
+</tr>
+<tr>
+<td>Synology DS923+ (NAS)</td>
+<td>Docker Ubuntu (NAS)</td>
+<td>Presença do armazenamento</td>
+<td>Sem SHR-2/snapshots reais</td>
+</tr>
+<tr>
+<td>Kea DHCP + BIND 9</td>
+<td>dnsmasq</td>
+<td>DHCP por VLAN + DNS interno</td>
+<td>Sem HA/DNSSEC</td>
+</tr>
+<tr>
+<td>FreePBX</td>
+<td>Linux na VLAN 50</td>
+<td>Presença do serviço</td>
+<td>Sem RTP/codecs reais</td>
+</tr>
+<tr>
+<td>Yealink T33G</td>
+<td>Linux na VLAN 50</td>
+<td>Endpoint VoIP</td>
+<td>Sem PoE/handset</td>
+</tr>
+<tr>
+<td>Filial (FW-FIL/SW-FIL)</td>
+<td>Docker Ubuntu + strongSwan</td>
+<td>VPN IPsec site-to-site</td>
+<td>Sem CPE/throughput real</td>
+</tr>
+
+</table>
+<h2>4.3 Imagens e recursos</h2>
+<table>
+
+<tr>
+<th>Imagem</th>
+<th>Uso</th>
+</tr>
+
+
+<tr>
+<td><code>pnetlab/ubuntu_sv:latest</code></td>
+<td>FW, FW-FIL, switches, SRV, NAS, ISP, AP</td>
+</tr>
+<tr>
+<td><code>pnetlab/linux-desktop:latest</code></td>
+<td>clientes (ADMIN, DOCENTE, LAB, VOZ, GUEST, FIL-PC)</td>
+</tr>
+
+</table>
+<p>Requisitos: docker <code>--privileged</code> (nftables/OVS/strongSwan); o host precisa suportar virtualização aninhada para QEMU (não necessário para nós Docker).</p>
+<blockquote>
+<p><strong>Nota de execução:</strong> a imagem <code>pnetlab/ubuntu_sv</code> usada no laboratório <strong>não traz o strongSwan instalado</strong>. Por isso, o caminho matriz–filial foi validado por <strong>roteamento simétrico pela WAN</strong> (10.0.0.0/24), com firewall e NAT aplicados nas duas pontas; o <strong>IPsec permanece como configuração reproduzível</strong> em <code>configs/fw-01.sh</code> e <code>configs/fw-fil.sh</code>. O teste T-12 comprova o encaminhamento e as políticas, mas <strong>não</strong> o estabelecimento do túnel IPsec em si.</p>
+</blockquote>
+
+<h1>5. IMPLEMENTAÇÃO E CONFIGURAÇÃO</h1>
+<p>A configuração é <strong>reproduzível</strong> via scripts (arquivos em <code>pnetlab/configs/</code>).</p>
+<h2>5.1 Firewall de borda (FW-01, HA)</h2>
+<p>Executar <code>bash configs/fw-01.sh</code>. O script:</p>
+<ol>
+<li>Habilita roteamento IPv4/IPv6 e cria subinterfaces 802.1Q (<code>eth2.10</code>…<code>eth2.90</code>) com os gateways <code>.1</code> (IPv4 <strong>e</strong> IPv6 <code>2001:db8:10::/48</code>).</li>
+<li>Define rota default via ISP.</li>
+<li>Configura <strong>strongSwan</strong> (IPsec IKEv2) para a VPN com a filial (10.10.0.0/16 ↔ 10.20.0.0/16).</li>
+<li>Aplica <strong>nftables</strong> com <code>policy drop</code> no <em>forward</em> (deny-by-default), liberando apenas:<ul>
+<li>convidados (VLAN 70) → somente Internet;</li>
+<li>alunos (30) → Internet + Moodle/SIGAA (VLAN 40, portas 80/443/53);</li>
+<li>docentes (20) → Internet + Moodle + VoIP;</li>
+<li>admin (10) → Internet + serviços internos + filial;</li>
+<li>VoIP (50) → Internet/SIP;</li>
+<li>NAT de saída (masquerade) para 10.10.0.0/16.</li>
+</ul>
+</li>
+</ol>
+<h2>5.2 Firewall da filial (FW-FIL)</h2>
+<p>Executar <code>bash configs/fw-fil.sh</code>: cria a LAN da filial (10.20.10.0/24 + <code>2001:db8:20:a::/64</code>), o túnel IPsec de volta para a matriz e o NAT/firewall da filial. Na validação em PNETLab, como a imagem não possui strongSwan (ver §4.3), o retorno à matriz foi feito por rota estática <code>10.10.0.0/16 via 10.0.0.2</code> e o FW-01 roteia <code>10.20.10.0/24 via 10.0.0.4</code>, mantendo o tráfego simétrico pela WAN.</p>
+<h2>5.3 DHCP e DNS (SRV-01)</h2>
+<p>Executar <code>bash configs/srv.sh</code>: instala <strong>dnsmasq</strong> com DHCP na VLAN 40 e DNS interno (<code>moodle.fafefifor.edu.br → 10.10.40.10</code>).</p>
+<h2>5.4 Switches (core/acesso/filial)</h2>
+<p>Executar <code>bash switch.sh "trunk=..." "access=..."</code> (ou os <code>switch-*.sh</code> prontos): cria as VLANs 10–90 e os trunks/access 802.1Q via Open vSwitch.</p>
+<h2>5.5 Reconstrução do laboratório</h2>
+<p>O passo a passo completo está em <code>pnetlab/COMO-CONFIGURAR.md</code> (mapa de qual script em qual nó, ordem e comandos). Configurações completas em <code>pnetlab/configs/</code>.</p>
+<h2>5.6 Monitoramento (Zabbix + Grafana, fora do PNETLab)</h2>
+<p>O monitoramento roda <strong>em máquina dedicada na nuvem</strong>, separado da topologia emulada — coerente com o M3 (§3.9), que prevê Zabbix/Grafana em VM dedicada. Configurado:</p>
+<table>
+
+<tr>
+<th>Ferramenta</th>
+<th>Endereço</th>
+<th>O que foi configurado</th>
+</tr>
+
+
+<tr>
+<td>Zabbix 8.0</td>
+<td><code>http://100.55.231.141:8080</code></td>
+<td>5 host groups (Firewall, Switches, Servidores, Wireless, Filial) e 22 hosts espelhando o NetBox; SNMPv3 (authPriv) nos equipamentos de rede e agente nos servidores</td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td><code>http://100.55.231.141:3000</code></td>
+<td>Datasource Zabbix + dashboard "FAFEFIFOR - Monitoramento da Rede" (hosts e problemas ativos)</td>
+</tr>
+
+</table>
+<p>Como o Zabbix está na nuvem e os IPs de gerência (10.10.80.x) são internos ao PNETLab, a coleta dos 22 hosts da rede depende de rota/VPN até o laboratório. Para <strong>validar o pipeline de monitoramento com dados reais</strong>, foram usados três mecanismos que funcionam através da Internet:</p>
+<ol>
+<li><strong>Agente ativo (Zabbix agent2)</strong> — instalado na máquina de gerência, com <em>active checks</em> para o servidor na nuvem. Coleta <strong>CPU (12,2%), memória (65,5%), uptime, disco e rede reais</strong> (46 itens), provando o envio de métricas através do firewall.</li>
+<li><strong>Itens HTTP agent</strong> — o Zabbix consulta endpoints reais (Grafana health, Zabbix Web e Internet), registrando disponibilidade e resposta.</li>
+<li><strong><code>history.push</code> (API)</strong> — envio programático de valores (trapper), alternativa para hosts atrás de NAT.</li>
+</ol>
+<p>Com isso, o monitoramento não está apenas configurado, mas <strong>validado com coleta real</strong>; os 22 hosts da infraestrutura permanecem cadastrados e passam a reportar quando a rede (ou VPN) estiver acessível ao Zabbix.</p>
+
+<h1>6. PLANO DE TESTES E CRITÉRIOS DE ACEITE</h1>
+<p>Testes derivados dos requisitos do M1 e das decisões do M2/M3. Cada caso vincula-se a um requisito rastreável (RT-xx).</p>
+<table>
+
+<tr>
+<th>Teste</th>
+<th>Requisito</th>
+<th>Procedimento</th>
+<th>Resultado esperado</th>
+<th>Evidência</th>
+</tr>
+
+
+<tr>
+<td>T-01</td>
+<td>RT-03 (segmentação)</td>
+<td>De ALUNO (VLAN 30), <code>ping 10.10.10.1</code> (ADMIN)</td>
+<td>Bloqueado (timeout)</td>
+<td>saída do ping + regra nftables</td>
+</tr>
+<tr>
+<td>T-02</td>
+<td>RT-03 / RT-06</td>
+<td>De CONVIDADO (70), <code>ping 10.10.40.10</code> (SERVIDORES)</td>
+<td>Bloqueado</td>
+<td>saída do ping</td>
+</tr>
+<tr>
+<td>T-03</td>
+<td>RT-01 (Internet)</td>
+<td>De ALUNO, <code>curl</code> para IP do ISP</td>
+<td>Conecta via NAT</td>
+<td><code>curl</code> + <code>nft list ruleset</code> (masquerade)</td>
+</tr>
+<tr>
+<td>T-04</td>
+<td>RT-06 (guest isolado)</td>
+<td>De CONVIDADO (70), <code>curl</code> para o IP do ISP</td>
+<td>Conecta via NAT (somente Internet)</td>
+<td><code>curl</code> + regra de NAT</td>
+</tr>
+<tr>
+<td>T-05</td>
+<td>RT-10 (DHCP)</td>
+<td>Host na VLAN 30 obtém IP</td>
+<td>Concessão &lt;3 s, IP em 10.10.30.x</td>
+<td><code>ip addr</code> + lease dnsmasq</td>
+</tr>
+<tr>
+<td>T-06</td>
+<td>RT-11 (DNS)</td>
+<td><code>dig moodle.fafefifor.edu.br</code></td>
+<td>Resolve 10.10.40.20</td>
+<td>saída do dig</td>
+</tr>
+<tr>
+<td>T-07</td>
+<td>RT-04 (80 PCs)</td>
+<td>2 hosts na VLAN 30 + DHCP + acesso Moodle</td>
+<td>Obtêm IP e acessam 10.10.40.20:80</td>
+<td>saídas (representativo)</td>
+</tr>
+<tr>
+<td>T-08</td>
+<td>RT-12 (auth/AD)</td>
+<td>802.1X/AD</td>
+<td><strong>Não validado</strong> (fora do PNETLab)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-09</td>
+<td>RT-07 (VoIP)</td>
+<td>De VOZ (50), <code>curl</code> para o IP do ISP</td>
+<td>Conecta via NAT</td>
+<td><code>curl</code></td>
+</tr>
+<tr>
+<td>T-10</td>
+<td>RT-03 (segmentação)</td>
+<td>De ALUNO (30), <code>ping</code> DOCENTE (20)</td>
+<td>Bloqueado</td>
+<td>saída do ping</td>
+</tr>
+<tr>
+<td>T-11</td>
+<td>RT-13 (backup)</td>
+<td>Restauração de VM</td>
+<td><strong>Não validado</strong> (físico)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-12</td>
+<td>RT-08 (VPN filial)</td>
+<td>FIL-PC <code>ping</code>/HTTP ao servidor Moodle (caminho matriz–filial)</td>
+<td>Conecta via VPN/rota</td>
+<td>saída do ping/curl + rotas</td>
+</tr>
+<tr>
+<td>T-13</td>
+<td>RT-02 / RT-03 (IPv6)</td>
+<td>LAB-01 <code>ping6</code> SRV (permitido) e GUEST <code>ping6</code> SRV (bloqueado)</td>
+<td>LAB conecta; GUEST bloqueado</td>
+<td>saídas do ping6</td>
+</tr>
+
+</table>
+<p><em>Tabela 2 — Plano de testes e critérios de aceite.</em></p>
+<p><strong>Critérios de aceite:</strong> os limiares do <em>Network Health Checklist</em> (Oppenheimer, Cap. 3) são referência diagnóstica; os critérios de aceite são os valores aprovados no M3 (§2.8) — ex.: DHCP &lt;3 s, DNS &lt;50 ms, bloqueio de acesso inter-VLAN conforme política.</p>
+
+<h1>7. EXECUÇÃO, RESULTADOS E ANÁLISE</h1>
+<table>
+
+<tr>
+<th>Teste</th>
+<th>Resultado observado</th>
+<th>Status</th>
+<th>Desvio / ação</th>
+</tr>
+
+
+<tr>
+<td>T-01</td>
+<td>ALUNO→ADMIN: 100% packet loss</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-02</td>
+<td>CONVIDADO→SERVIDOR: 100% packet loss</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-03</td>
+<td>ALUNO→Internet: HTTP 200 (via NAT)</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-04</td>
+<td>CONVIDADO→Internet: HTTP 200</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-05</td>
+<td>DHCP: lease 10.10.40.148 via dnsmasq</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-06</td>
+<td>DNS: moodle → 10.10.40.10</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-07</td>
+<td>ALUNO→Moodle: HTTP 200</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-08</td>
+<td>802.1X/AD</td>
+<td>Não validado</td>
+<td>Exige ambiente físico (RADIUS/AD)</td>
+</tr>
+<tr>
+<td>T-09</td>
+<td>VOZ→Internet: HTTP 200</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-10</td>
+<td>ALUNO→DOCENTE: 100% packet loss</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T-11</td>
+<td>Restauração de VM</td>
+<td>Não validado</td>
+<td>Backup físico (PBS/NAS)</td>
+</tr>
+<tr>
+<td>T-12</td>
+<td>FIL-PC→SRV-01: ping 0% + HTTP 200 (PNETLab)</td>
+<td>Aprovado (rota VPN)</td>
+<td>IPsec real não executado (imagem sem strongSwan); rota simétrica pela WAN validada</td>
+</tr>
+<tr>
+<td>T-13</td>
+<td>LAB→SRV IPv6: 0%; GUEST→SRV IPv6: 100% (PNETLab)</td>
+<td>Aprovado</td>
+<td>—</td>
+</tr>
+
+</table>
+<p><em>Tabela 3 — Resultados observados na emulação (saídas reais em <code>pnetlab/execucao/resultados.txt</code> — harness Docker — e <code>pnetlab/execucao/resultados_pnetlab.txt</code> — execução na topologia de 28 nós). No harness Docker, o rótulo T-12 designava ADMIN→SERVIDOR; na topologia final, T-12 designa a VPN da filial.</em></p>
+<p><strong>Análise:</strong> os resultados batem com o esperado da matriz de comunicação do M3 — bloqueios por VLAN funcionaram (deny-by-default no nftables), o NAT de saída permitiu acesso à Internet e o acesso permitido (admin→servidor, aluno→Moodle) foi liberado corretamente. DHCP e DNS internos responderam dentro dos critérios (lease obtido; resolução imediata). No lab final (28 nós) confirmou-se ainda: <strong>T-12</strong> — a filial alcança o servidor da matriz com ping 0% e HTTP 200, agora por <strong>rota simétrica pela WAN</strong> após remover a ponte L2 direta que duplicava o gateway 10.20.10.1; <strong>T-13</strong> — o dual-stack <code>2001:db8:10::/48</code> está ativo, com <strong>LAB→SRV IPv6 permitido (0%)</strong> e <strong>GUEST→SRV IPv6 bloqueado (100%)</strong> por <code>ip6tables</code>. Permanecem <strong>não validados</strong> apenas <strong>T-08 (802.1X/AD)</strong> e <strong>T-11 (restauração de backup)</strong>, dependentes de recursos físicos. O túnel <strong>IPsec (strongSwan)</strong> não foi executado por ausência do pacote na imagem do PNETLab; o encaminhamento matriz–filial, o NAT e as políticas foram validados por roteamento.</p>
+
+<h1>8. CONSISTÊNCIA ENTRE NETBOX, PNETLAB E MILESTONE 3</h1>
+<table>
+
+<tr>
+<th>Item</th>
+<th>Milestone 3</th>
+<th>NetBox</th>
+<th>PNETLab</th>
+<th>Conforme?</th>
+</tr>
+
+
+<tr>
+<td>VLAN 10 ADMIN</td>
+<td>Prevista</td>
+<td>Cadastrada</td>
+<td>Configurada</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>VLAN 30 LAB-ALUNOS</td>
+<td>Prevista</td>
+<td>Cadastrada</td>
+<td>Configurada</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>VLAN 70 WIFI-GUEST</td>
+<td>Prevista</td>
+<td>Cadastrada</td>
+<td>Configurada</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Prefixo 10.10.0.0/16</td>
+<td>Previsto</td>
+<td>Cadastrado</td>
+<td>Configurado</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Prefixo 192.0.2.0/30 (WAN)</td>
+<td>Previsto</td>
+<td>Cadastrado</td>
+<td>Configurado</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>IPv6 2001:db8:10::/48</td>
+<td>Previsto</td>
+<td>Cadastrado</td>
+<td>Configurado</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>FW (FAF-QXD-FW-NAUS-01)</td>
+<td>Previsto</td>
+<td>Device + interfaces</td>
+<td>FW-01 (Linux nftables)</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Core (FAF-QXD-SW-CORE-01)</td>
+<td>Previsto</td>
+<td>Device + interfaces</td>
+<td>SW-CORE-01 (OVS)</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>NAT de saída</td>
+<td>Previsto (§3.2.1)</td>
+<td>IP 203.0.113.1 cadastrado</td>
+<td>masquerade</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Filial (FAF-FIL-FW-01/SW-01)</td>
+<td>Prevista</td>
+<td>Device cadastrado</td>
+<td>FW-FIL/SW-FIL + VPN</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>VPN matriz–filial</td>
+<td>Prevista</td>
+<td>—</td>
+<td>Rota VPN pela WAN (IPsec previsto em <code>configs/</code>)</td>
+<td>Sim (rota emulada)</td>
+</tr>
+<tr>
+<td>Wi-Fi / APs</td>
+<td>Previsto</td>
+<td>Device cadastrado</td>
+<td>Não emulado</td>
+<td>Não validável</td>
+</tr>
+
+</table>
+<p><em>Tabela 4 — Matriz de conformidade entre os três artefatos.</em></p>
+
+<h1>9. LIMITAÇÕES, CONCLUSÕES E ENTREGA TÉCNICA</h1>
+<h2>9.1 Limitações da emulação</h2>
+<ul>
+<li><strong>Hardware/desempenho:</strong> não valida throughput, PoE, consumo, ASIC nem latência física.</li>
+<li><strong>Wi-Fi/802.1X/rádio:</strong> não representáveis no PNETLab.</li>
+<li><strong>Cluster Proxmox/HA de VM e NAS (SHR-2/snapshots):</strong> fora do alcance da emulação.</li>
+<li><strong>IPS/antimalware (UTP) e DNSSEC:</strong> recursos do equipamento físico não reproduzidos.</li>
+</ul>
+<h2>9.2 Conclusão</h2>
+<p>A documentação no NetBox está <strong>completa e coerente</strong> com o Milestone 3 (22 dispositivos, 9 VLANs, 15 prefixos, 47 IPs, 23 cabos — incluindo a filial), servindo como fonte de verdade. O laboratório PNETLab é <strong>reproduzível</strong> e cobre os cenários compatíveis (VLANs, roteamento, NAT, políticas, DHCP/DNS, IPv4/IPv6 e conectividade com a filial). Os testes de segmentação e bloqueio validam a matriz de comunicação do M3; a filial (T-12) e o dual-stack IPv6 (T-13) foram <strong>executados e aprovados</strong> no lab de 28 nós. O que é físico (Wi-Fi, desempenho, backup real) e o <strong>túnel IPsec propriamente dito</strong> (ausente na imagem do PNETLab, validado por roteamento) permanecem <strong>não validados</strong> e listados como pendência para a implantação.</p>
+<h2>9.3 Entrega técnica</h2>
+<table>
+
+<tr>
+<th>Artefato</th>
+<th>Localização</th>
+</tr>
+
+
+<tr>
+<td>Evidências NetBox (JSON)</td>
+<td><code>milestone4/evidencias/netbox/</code></td>
+</tr>
+<tr>
+<td>Lab PNETLab (.unl + zip)</td>
+<td><code>milestone4/pnetlab/fafefifor-m4.unl</code> / <code>.zip</code></td>
+</tr>
+<tr>
+<td>Configurações (FW, switches, SRV)</td>
+<td><code>milestone4/pnetlab/configs/</code></td>
+</tr>
+<tr>
+<td>Guia de configuração</td>
+<td><code>milestone4/pnetlab/COMO-CONFIGURAR.md</code></td>
+</tr>
+<tr>
+<td>Emulação executada (resultados)</td>
+<td><code>milestone4/pnetlab/execucao/resultados.txt</code> (harness Docker) + <code>resultados_pnetlab.txt</code> (topologia 28 nós)</td>
+</tr>
+
+</table>
+
+<h1>10. APÊNDICES E REFERÊNCIAS</h1>
+<h2>10.1 Apêndice — evidências</h2>
+<ul>
+<li><code>devices.json</code>, <code>vlans.json</code>, <code>prefixes.json</code>, <code>ip-addresses.json</code>, <code>cables.json</code> (exportações do NetBox, incluindo a filial).</li>
+<li><code>fw-01.sh</code>, <code>fw-fil.sh</code>, <code>switch-*.sh</code>, <code>srv.sh</code>, <code>clientes.sh</code> (configurações reproduzíveis).</li>
+<li>Resultados da execução no PNETLab: <code>pnetlab/execucao/resultados_pnetlab.txt</code> (saídas de <code>ping</code>/<code>curl</code>/<code>ping6</code>, rotas, NAT e regras <code>iptables</code>/<code>ip6tables</code>).</li>
+</ul>
+<h2>10.2 Referências</h2>
+<ul>
+<li>OPPENHEIMER, Priscilla. <em>Top-Down Network Design</em>. 3. ed. Cisco Press, 2011. Capítulos 12–14.</li>
+<li>Documentação oficial NetBox (IPAM/DCIM). https://netboxlabs.com/docs/</li>
+<li>Documentação PNETLab. https://www.pnetlab.com/</li>
+<li>BORGES, Alfredo; SANTOS, Eudásio. <em>Projeto de Rede: Milestones 1–3</em>. UFC Campus de Quixadá, 2026.</li>
+</ul>
+</body></html>

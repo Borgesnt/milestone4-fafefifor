@@ -1,0 +1,77 @@
+[
+  {
+    "prefix": "10.10.0.0/16",
+    "desc": "Bloco agregado da matriz",
+    "vlan": null
+  },
+  {
+    "prefix": "10.10.10.0/24",
+    "desc": "ADMIN",
+    "vlan": 10
+  },
+  {
+    "prefix": "10.10.20.0/24",
+    "desc": "DOCENTES",
+    "vlan": 20
+  },
+  {
+    "prefix": "10.10.30.0/23",
+    "desc": "LAB-ALUNOS",
+    "vlan": 30
+  },
+  {
+    "prefix": "10.10.40.0/24",
+    "desc": "SERVIDORES",
+    "vlan": 40
+  },
+  {
+    "prefix": "10.10.50.0/24",
+    "desc": "VOIP",
+    "vlan": 50
+  },
+  {
+    "prefix": "10.10.60.0/23",
+    "desc": "WIFI-INST",
+    "vlan": 60
+  },
+  {
+    "prefix": "10.10.70.0/23",
+    "desc": "WIFI-GUEST",
+    "vlan": 70
+  },
+  {
+    "prefix": "10.10.80.0/24",
+    "desc": "MGMT",
+    "vlan": 80
+  },
+  {
+    "prefix": "10.10.90.0/24",
+    "desc": "DMZ",
+    "vlan": 90
+  },
+  {
+    "prefix": "10.20.0.0/16",
+    "desc": "Bloco agregado da filial (reservado)",
+    "vlan": null
+  },
+  {
+    "prefix": "10.20.10.0/24",
+    "desc": "FIL-LAN",
+    "vlan": null
+  },
+  {
+    "prefix": "192.0.2.0/30",
+    "desc": "WAN1 - ISP 1 (RFC 5737 exemplo)",
+    "vlan": null
+  },
+  {
+    "prefix": "198.51.100.0/30",
+    "desc": "WAN2 - ISP 2 (RFC 5737 exemplo)",
+    "vlan": null
+  },
+  {
+    "prefix": "203.0.113.0/29",
+    "desc": "Serviços publicados/NAT (RFC 5737 exemplo)",
+    "vlan": null
+  }
+]

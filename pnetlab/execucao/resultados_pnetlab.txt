@@ -1,0 +1,231 @@
+======================================================================
+ EVIDENCIAS PNETLab - Milestone 4 FAFEFIFOR
+ Topologia: fafefifor-m4.unl (28 nos) na VM PNETLab 192.168.80.129
+ Coleta: 2026-12-08 22:30:34 -0300
+ Observacao: a imagem Docker do PNETLab nao inclui strongSwan;
+ o caminho matriz<->filial foi validado por ROTEAMENTO SIMETRICO pela
+ WAN (10.0.0.0/24), com firewall/NAT aplicados nas duas pontas.
+ O IPsec (strongSwan) permanece como configuracao reproduzivel em configs/.
+======================================================================
+
+############ RESULTADOS PNETLab — FAFEFIFOR M4 — 2026-12-09 01:27 UTC ############
+
+T-01 LAB-01(10.10.30.51) -> ADMIN(10.10.10.50) [esperado BLOQUEADO] : 100% packet loss
+T-02 GUEST(10.10.70.50)   -> SRV-01(10.10.40.41)[esperado BLOQUEADO] : 100% packet loss
+T-10 LAB-01               -> DOCENTE(10.10.20.50)[esperado BLOQUEADO]: 100% packet loss
+T-03 LAB-01               -> Internet(10.0.0.1) [esperado OK-NAT]     : <h1>Internet (ISP simulado) - 10.0.0.1</h1>
+T-04 GUEST                -> Internet(10.0.0.1) [esperado OK]         : <h1>Internet (ISP simulado) - 10.0.0.1</h1>
+T-07 LAB-01               -> Moodle(10.10.40.41)[esperado OK]         : <h1>Moodle FAFEFIFOR (simulado) - SRV-01</h1>
+T-09 VOZ(10.10.50.50)     -> Internet(10.0.0.1) [esperado OK]         : <h1>Internet (ISP simulado) - 10.0.0.1</h1>
+     ADMIN(10.10.10.50)   -> SRV-01(10.10.40.41)[esperado OK]         : 0% packet loss
+T-12 FIL-PC(10.20.10.50)  -> SRV-01(10.10.40.41)[esperado OK-VPN]     : 0% packet loss
+     FIL-PC               -> Moodle http          [esperado OK-VPN]   : <h1>Moodle FAFEFIFOR (simulado) - SRV-01</h1>
+T-13 dual-stack IPv6:
+     LAB-01 -> SRV (2001:db8:10:28::41)          [esperado OK]        : 0% packet loss
+     GUEST  -> SRV (2001:db8:10:28::41)          [esperado BLOQUEADO] : 100% packet loss
+
+----- Rotas/Topologia da filial (FW-01) -----
+10.20.10.50 via 10.0.0.4 dev eth1 src 10.0.0.2 uid 0 
+    cache 
+----- NAT (FW-01) -----
+-P POSTROUTING ACCEPT
+-A POSTROUTING -s 10.10.0.0/16 -o eth1 -j MASQUERADE
+-A POSTROUTING -s 10.20.10.0/24 -o eth1 -j MASQUERADE
+----- Firewall IPv4 (FW-01, trecho) -----
+-P FORWARD DROP
+-A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.10.30.0/24 -j DROP
+-A FORWARD -s 10.10.20.0/24 -d 10.10.10.0/24 -j DROP
+-A FORWARD -s 10.10.30.0/24 -d 10.10.10.0/24 -j DROP
+-A FORWARD -s 10.10.30.0/24 -d 10.10.20.0/24 -j DROP
+-A FORWARD -s 10.10.30.0/24 -d 10.10.60.0/24 -j DROP
+-A FORWARD -s 10.10.70.0/24 -d 10.10.0.0/16 -j DROP
+-A FORWARD -s 10.10.70.0/24 -d 10.20.10.0/24 -j DROP
+-A FORWARD -s 10.10.10.0/24 -d 10.10.40.0/24 -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.10.50.0/24 -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.40.0/24 -p udp -m udp --dport 53 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.50.0/24 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.30.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+-A FORWARD -s 10.10.30.0/24 -d 10.10.40.0/24 -p udp -m udp --dport 53 -j ACCEPT
+----- Firewall IPv6 (FW-01) -----
+-P FORWARD DROP
+-A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -s 2001:db8:10:1e::/64 -d 2001:db8:10:28::/64 -j ACCEPT
+-A FORWARD -s 2001:db8:10:a::/64 -d 2001:db8:10::/48 -j ACCEPT
+
+===== FW-01: rotas IPv4 =====
+default via 10.0.0.1 dev eth1 
+10.0.0.0/24 dev eth1 proto kernel scope link src 10.0.0.2 
+10.10.10.0/24 dev eth10 proto kernel scope link src 10.10.10.1 
+10.10.20.0/24 dev eth11 proto kernel scope link src 10.10.20.1 
+10.10.30.0/24 dev eth12 proto kernel scope link src 10.10.30.1 
+10.10.40.0/24 dev eth14 proto kernel scope link src 10.10.40.1 
+10.10.50.0/24 dev eth15 proto kernel scope link src 10.10.50.1 
+10.10.60.0/24 dev eth16 proto kernel scope link src 10.10.60.1 
+10.10.70.0/24 dev eth17 proto kernel scope link src 10.10.70.1 
+10.10.80.0/24 dev eth2 proto kernel scope link src 10.10.80.2 
+10.20.10.0/24 via 10.0.0.4 dev eth1 
+10.177.0.0/16 dev eth0 proto kernel scope link src 10.177.0.3 
+===== FW-01: rotas IPv6 =====
+2001:db8:10:a::/64 dev eth10 proto kernel metric 256 pref medium
+2001:db8:10:14::/64 dev eth11 proto kernel metric 256 pref medium
+2001:db8:10:1e::/64 dev eth12 proto kernel metric 256 pref medium
+2001:db8:10:28::/64 dev eth14 proto kernel metric 256 pref medium
+2001:db8:10:32::/64 dev eth15 proto kernel metric 256 pref medium
+2001:db8:10:3c::/64 dev eth16 proto kernel metric 256 pref medium
+2001:db8:10:46::/64 dev eth17 proto kernel metric 256 pref medium
+fe80::/64 dev eth0 proto kernel metric 256 pref medium
+fe80::/64 dev eth1 proto kernel metric 256 pref medium
+fe80::/64 dev eth2 proto kernel metric 256 pref medium
+fe80::/64 dev eth10 proto kernel metric 256 pref medium
+fe80::/64 dev eth11 proto kernel metric 256 pref medium
+fe80::/64 dev eth12 proto kernel metric 256 pref medium
+fe80::/64 dev eth14 proto kernel metric 256 pref medium
+fe80::/64 dev eth15 proto kernel metric 256 pref medium
+fe80::/64 dev eth16 proto kernel metric 256 pref medium
+fe80::/64 dev eth17 proto kernel metric 256 pref medium
+===== FW-01: NAT POSTROUTING =====
+-P POSTROUTING ACCEPT
+-A POSTROUTING -s 10.10.0.0/16 -o eth1 -j MASQUERADE
+-A POSTROUTING -s 10.20.10.0/24 -o eth1 -j MASQUERADE
+===== FW-01: iptables FORWARD =====
+-P FORWARD DROP
+-A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.10.30.0/24 -j DROP
+-A FORWARD -s 10.10.20.0/24 -d 10.10.10.0/24 -j DROP
+-A FORWARD -s 10.10.30.0/24 -d 10.10.10.0/24 -j DROP
+-A FORWARD -s 10.10.30.0/24 -d 10.10.20.0/24 -j DROP
+-A FORWARD -s 10.10.30.0/24 -d 10.10.60.0/24 -j DROP
+-A FORWARD -s 10.10.70.0/24 -d 10.10.0.0/16 -j DROP
+-A FORWARD -s 10.10.70.0/24 -d 10.20.10.0/24 -j DROP
+-A FORWARD -s 10.10.10.0/24 -d 10.10.40.0/24 -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.10.50.0/24 -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.10.10.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.40.0/24 -p udp -m udp --dport 53 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.50.0/24 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.10.20.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.30.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+-A FORWARD -s 10.10.30.0/24 -d 10.10.40.0/24 -p udp -m udp --dport 53 -j ACCEPT
+-A FORWARD -s 10.10.30.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.40.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.10.40.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.50.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.10.50.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.60.0/24 -d 10.10.40.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+-A FORWARD -s 10.10.60.0/24 -d 10.10.40.0/24 -p udp -m udp --dport 53 -j ACCEPT
+-A FORWARD -s 10.10.60.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.10.70.0/24 -d 10.0.0.0/24 -j ACCEPT
+-A FORWARD -s 10.20.10.0/24 -d 10.10.40.0/24 -j ACCEPT
+-A FORWARD -s 10.20.10.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.20.10.0/24 -d 10.0.0.0/24 -j ACCEPT
+===== FW-01: ip6tables FORWARD =====
+-P FORWARD DROP
+-A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -s 2001:db8:10:1e::/64 -d 2001:db8:10:28::/64 -j ACCEPT
+-A FORWARD -s 2001:db8:10:a::/64 -d 2001:db8:10::/48 -j ACCEPT
+===== FW-01: interfaces com IPv6 global =====
+281: eth10    inet6 2001:db8:10:a::1/64 scope global \       valid_lft forever preferred_lft forever
+283: eth11    inet6 2001:db8:10:14::1/64 scope global \       valid_lft forever preferred_lft forever
+285: eth12    inet6 2001:db8:10:1e::1/64 scope global \       valid_lft forever preferred_lft forever
+289: eth14    inet6 2001:db8:10:28::1/64 scope global \       valid_lft forever preferred_lft forever
+291: eth15    inet6 2001:db8:10:32::1/64 scope global \       valid_lft forever preferred_lft forever
+293: eth16    inet6 2001:db8:10:3c::1/64 scope global \       valid_lft forever preferred_lft forever
+295: eth17    inet6 2001:db8:10:46::1/64 scope global \       valid_lft forever preferred_lft forever
+===== FW-FIL: rotas IPv4 =====
+default via 10.0.0.1 dev eth1 
+10.0.0.0/24 dev eth1 proto kernel scope link src 10.0.0.4 
+10.10.0.0/16 via 10.0.0.2 dev eth1 
+10.20.10.0/24 dev eth2 proto kernel scope link src 10.20.10.1 
+10.177.0.0/16 dev eth0 proto kernel scope link src 10.177.0.27 
+===== FW-FIL: iptables FORWARD =====
+-P FORWARD DROP
+-A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -s 10.20.10.0/24 -d 10.10.40.0/24 -j ACCEPT
+-A FORWARD -s 10.20.10.0/24 -d 10.10.80.0/24 -j ACCEPT
+-A FORWARD -s 10.20.10.0/24 -d 10.0.0.0/24 -j ACCEPT
+===== FIL-PC: addr/rota =====
+eth1@if229       UP             10.20.10.50/24 
+10.10.40.41 via 10.20.10.1 dev eth1 src 10.20.10.50 uid 0 
+    cache 
+===== LAB-01: IPv6 =====
+136: eth1    inet6 2001:db8:10:1e::51/64 scope global \       valid_lft forever preferred_lft forever
+default via 2001:db8:10:1e::1 dev eth1 metric 1024 pref medium
+===== GUEST: IPv6 =====
+202: eth1    inet6 2001:db8:10:46::50/64 scope global \       valid_lft forever preferred_lft forever
+default via 2001:db8:10:46::1 dev eth1 metric 1024 pref medium
+===== SRV-01: IPv6 =====
+118: eth1    inet6 2001:db8:10:28::41/64 scope global \       valid_lft forever preferred_lft forever
+default via 2001:db8:10:28::1 dev eth1 metric 1024 pref medium
+
+======================================================================
+ RE-EXECUCAO NA SESSAO WEB DO PNETLab (containers docker1..28)
+ Data: 2026-12-09 02:04 UTC
+ Os nos foram remapeados para a sessao iniciada pela interface web
+ (id do no = docker<id>): ISP=docker1, FW-01=docker2, SRV-01=docker10,
+ LAB-01=docker13, ADMIN=docker21, DOCENTE=docker22, VOZ=docker23,
+ GUEST=docker24, FW-FIL=docker26, FIL-PC=docker28.
+ Resultados identicos aos da coleta principal acima (10/10 conformes).
+======================================================================
+
+T-01 LAB-01 -> ADMIN        [BLOQ] : 100% packet loss
+T-02 GUEST  -> SRV-01       [BLOQ] : 100% packet loss
+T-10 LAB-01 -> DOCENTE      [BLOQ] : 100% packet loss
+T-03 LAB-01 -> Internet     [OK]   : <h1>Internet (ISP simulado) - 10.0.0.1</h1>
+T-04 GUEST  -> Internet     [OK]   : <h1>Internet (ISP simulado) - 10.0.0.1</h1>
+T-07 LAB-01 -> Moodle       [OK]   : <h1>Moodle FAFEFIFOR (simulado) - SRV-01</h1>
+T-09 VOZ    -> Internet     [OK]   : <h1>Internet (ISP simulado) - 10.0.0.1</h1>
+     ADMIN  -> SRV-01       [OK]   : 0% packet loss
+T-12 FIL-PC -> SRV-01       [OK]   : 0% packet loss; Moodle HTTP 200
+T-13 IPv6 LAB-01 -> SRV-01  [OK]   : 0% packet loss
+T-13 IPv6 GUEST  -> SRV-01  [BLOQ] : 100% packet loss
+
+======================================================================
+ VERIFICACAO FINAL - VLAN / TRUNK / FIREWALL (2026-12-09)
+ Runtime: Linux bridge VLAN-aware (br0 + br0.80; SW-FIL br0.10)
+======================================================================
+
+SW-CORE-01  br0.80 10.10.80.11/24
+  eth1 80 PVID | eth2 10,20,30,40,50,60,70,80 | eth3 30,80
+  eth4 30,80 | eth5 40 PVID | eth6 60 PVID | br0 80
+SW-CORE-02  br0.80 10.10.80.12/24
+  eth1 80 PVID | eth2 50,70,80 | br0 80
+SW-T-01     br0.80 10.10.80.21/24
+  eth1 10,20,80 | eth2 10 PVID | eth3 20 PVID | br0 80
+SW-P1-01    br0.80 10.10.80.22/24
+  eth1 30,80 | eth2 30 PVID | br0 80
+SW-P1-02    br0.80 10.10.80.23/24
+  eth1 30,80 | eth2 30 PVID | br0 80
+SW-P2-01    br0.80 10.10.80.24/24
+  eth1 50,70,80 | eth2 50 PVID | eth3 70 PVID | br0 80
+SW-FIL      br0.10 10.20.10.2/24
+  eth1 10 PVID | eth2 10 PVID | br0 10
+  Patch vfil15/vfil16 removido; trafego da filial passa pelo SW-FIL.
+
+Consoles (prompt root@...):
+  30002 FW-01 OK | 30006 SW-T-01 OK | 30007 SW-P1-01 OK
+  30010 SRV-01 OK | 30026 FW-FIL OK | 30027 SW-FIL OK
+
+Gestao: 10.10.80.11, .12, .21, .22, .23, .24 = OK
+
+Regras de firewall visiveis no console:
+  FW-01: -P FORWARD DROP + DROP/ACCEPT por VLAN + NAT (eth1)
+  FW-FIL: -P FORWARD DROP + ACCEPT filial->matriz/internet
+  FW-02: -P FORWARD ACCEPT (standby)
+  Runtime em iptables legacy; nft nao instalado.
+
+Clientes (IP real):
+  LAB-01 10.10.30.51: ping ADMIN/DOCENTE BLOQ; Moodle 200; Internet 200
+  LAB-05 10.10.30.55: Moodle 200 (corrigido)
+  ADMIN 10.10.10.50: ping/HTTP SRV-01 OK
+  DOCENTE 10.10.20.50: ping SRV BLOQ; HTTP SRV 200
+  VOZ 10.10.50.50: ping/HTTP SRV BLOQ; Internet 200
+  GUEST 10.10.70.50: ping/HTTP SRV BLOQ; Internet 200
+  FIL-PC 10.20.10.50: ping/HTTP SRV-01 OK

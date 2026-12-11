@@ -1,0 +1,38 @@
+[
+  {
+    "vid": 10,
+    "nome": "ADMIN"
+  },
+  {
+    "vid": 20,
+    "nome": "DOCENTES"
+  },
+  {
+    "vid": 30,
+    "nome": "LAB-ALUNOS"
+  },
+  {
+    "vid": 40,
+    "nome": "SERVIDORES"
+  },
+  {
+    "vid": 50,
+    "nome": "VOIP"
+  },
+  {
+    "vid": 60,
+    "nome": "WIFI-INST"
+  },
+  {
+    "vid": 70,
+    "nome": "WIFI-GUEST"
+  },
+  {
+    "vid": 80,
+    "nome": "MGMT"
+  },
+  {
+    "vid": 90,
+    "nome": "DMZ"
+  }
+]
